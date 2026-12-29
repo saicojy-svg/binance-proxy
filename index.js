@@ -1,7 +1,7 @@
 const http = require("http");
 
 const AUTH_PASS = "BNproxy";
-const HOSTS = ["https://binance.com", "https://binance.com", "https://binance.com", "https://binance.com"];
+const SUBDOMAINS = ["api1", "api2", "api3", "api4", "api"];
 
 const server = http.createServer(async (req, res) => {
   if (req.headers["x-proxy-auth"] !== AUTH_PASS) {
@@ -17,10 +17,10 @@ const server = http.createServer(async (req, res) => {
   let lastStatus = 500;
   let lastData = "";
 
-  // 依序嘗試 api1 ~ api4 四個獨立配額叢集，避開單一叢集限流
-  for (const host of HOSTS) {
+  for (const sub of SUBDOMAINS) {
     try {
-      const targetUrl = `https://${host}${req.url}`;
+      const host = [sub, "binance", "com"].join(".");
+      const targetUrl = "https://" + host + req.url;
       const response = await fetch(targetUrl, { method: req.method, headers });
       lastStatus = response.status;
       lastData = await response.text();
@@ -29,7 +29,6 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { "Content-Type": "application/json" });
         return res.end(lastData);
       }
-      // 若非 418/429 限流錯誤（例如金鑰錯誤），直接回傳不重試
       if (lastStatus !== 418 && lastStatus !== 429) break;
     } catch (err) {
       lastData = JSON.stringify({ error: err.message });
