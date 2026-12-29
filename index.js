@@ -11,8 +11,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    // 2. 轉發請求至 Binance API
-    const targetUrl = `https://${API_HOST}${req.url}`;
+    // 2. 重組 Binance 官方 API 完整網址
+    const targetUrl = "https://" + API_HOST + req.url;
     const headers = {};
     if (req.headers["x-mbx-apikey"]) {
       headers["X-MBX-APIKEY"] = req.headers["x-mbx-apikey"];
